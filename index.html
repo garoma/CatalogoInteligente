@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#ffffff">
+    <title>PRECINHO CARUARU | Varejo/Atacado</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="manifest" href="./manifest.json">
+
+<style>[hidden]{display:none !important}</style>
+</head>
+<body>
+    <header class="topo">
+        <div class="marca">
+            <h1>PRECINHO <span>CARUARU</span></h1>
+            <small>VENDAS ONLINE DIRETO DE CARUARU • VAREJO & ATACADO</small>
+        </div>
+
+        <button
+            id="btn-instalar"
+            type="button"
+            style="display:inline-block; background:#6d0b91; color:white; border:0; padding:10px 14px; border-radius:8px; font-weight:bold; cursor:pointer;">
+            ⬇ Instalar
+        </button>
+
+        <a class="contato-topo" href="https://wa.me/5581972307469" aria-label="WhatsApp"><span>WhatsApp</span></a>
+    </header>
+
+    <main class="container">
+        <section class="boas-vindas">
+            <h2>Encontre seu próximo look</h2>
+            <p>Confira nossos modelos disponíveis no atacado e varejo.</p>
+        </section>
+
+        <div class="pesquisa">
+            <span>⌕</span>
+            <input type="search" id="pesquisa-produto"
+                placeholder="Buscar produto...">
+        </div>
+
+        <!-- Categoria principal -->
+        <h3 class="titulo-categoria">Escolha o público</h3>
+
+        <nav class="categorias" id="categorias-principais">
+            <button class="categoria-principal ativa"
+                data-categoria-principal="Todos">Todos</button>
+            <button class="categoria-principal"
+                data-categoria-principal="Masculino">Masculino</button>
+            <button class="categoria-principal"
+                data-categoria-principal="Feminino">Feminino</button>
+            <button class="categoria-principal"
+                data-categoria-principal="Infantil">Infantil</button>
+        </nav>
+
+        <!-- Categoria do produto -->
+        <h3 class="titulo-categoria">Escolha o tipo de peça</h3>
+
+        <nav class="categorias" id="categorias">
+            <button class="categoria ativa"
+                data-categoria="Todos">Todos</button>
+
+            <button class="categoria"
+                data-categoria="Calças">Calças</button>
+
+            <button class="categoria"
+                data-categoria="Shorts">Shorts</button>
+
+            <button class="categoria"
+                data-categoria="Saias">Saias</button>
+
+            <button class="categoria"
+                data-categoria="Bermudas">Bermudas</button>
+
+            <button class="categoria"
+                data-categoria="Coletes">Coletes</button>
+
+            <button class="categoria"
+                data-categoria="Camisas">Camisas</button>
+
+            <button class="categoria"
+                data-categoria="Camisetas">Camisetas</button>
+
+            <button class="categoria"
+                data-categoria="Vestidos">Vestidos</button>
+
+            <button class="categoria"
+                data-categoria="Blusas">Blusas</button>
+
+            <button class="categoria"
+                data-categoria="Conjuntos">Conjuntos</button>
+
+            <button class="categoria"
+                data-categoria="Jaquetas">Jaquetas</button>
+
+            <button class="categoria"
+                data-categoria="Outros">Outros</button>
+        </nav>
+
+        <div class="titulo-produtos">
+            <h2>Nossos produtos</h2>
+            <span id="quantidade-produtos"></span>
+        </div>
+
+        <section class="produtos-grid" id="produtos-grid"></section>
+
+        <div id="sem-produtos" class="sem-produtos" hidden>
+            Nenhum produto encontrado.
+        </div>
+    </main>
+
+    <!-- DETALHES DO PRODUTO -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <div class="modal-carousel" id="modal-carousel"></div>
+            <div class="dots" id="modal-dots"></div>
+            <div class="modal-info" id="modal-info"></div>
+        </div>
+    </div>
+
+    <!-- CARRINHO -->
+    <div class="cart-overlay" id="cart-overlay" onclick="toggleCart()"></div>
+    <aside class="cart-sidebar" id="cart-sidebar">
+        <div class="cart-header">
+            <div><h3>Meu pedido</h3><small>Confira seus produtos</small></div>
+            <button class="cart-close" onclick="toggleCart()">×</button>
+        </div>
+        <div class="cart-items" id="cart-items"><p class="cart-empty">Seu pedido está vazio.</p></div>
+        <div class="cart-footer">
+            <div class="dados-cliente">
+                <h4>Identificação do comprador</h4>
+
+                <label for="cliente-nome">Nome completo</label>
+                <input
+                    type="text"
+                    id="cliente-nome"
+                    placeholder="Digite seu nome"
+                    autocomplete="name"
+                    required
+                >
+
+                <label for="cliente-telefone">WhatsApp com DDD</label>
+                <input
+                    type="tel"
+                    id="cliente-telefone"
+                    placeholder="Ex.: 81999999999"
+                    autocomplete="tel"
+                    required
+                >
+            </div>            
+            <div class="cart-total"><span>Total do pedido</span><strong id="cart-total">R$ 0,00</strong></div>
+            <button
+                id="btn-finalizar-pedido"
+                class="btn-finalizar"
+                onclick="finalizarPedido()"
+            >
+                Finalizar pelo WhatsApp
+            </button>
+        </div>
+    </aside>
+
+    <!-- PAINEL DE ANÁLISE COM ACESSO AUTENTICADO -->
+    <div class="painel-analise" id="painel-analise">
+
+        <div class="analise-cabecalho">
+            <div>
+                <span class="analise-etiqueta">JOKER JEANS</span>
+                <h2>Consultor de Negócios</h2>
+                <p>Entenda suas vendas, identifique oportunidades e cuide da saúde da sua loja.</p>
+            </div>
+
+            <div style="display:flex;gap:8px;align-items:center">
+                <button id="btn-sair-analise" class="btn-exportar"
+                        onclick="sairPainelAnalise()" hidden>Sair</button>
+                <button class="analise-fechar" onclick="fecharAnalise()"
+                        aria-label="Fechar">×</button>
+            </div>
+        </div>
+
+        <!-- LOGIN ORIGINAL -->
+        <section id="login-analise"
+            style="padding:24px;max-width:440px;margin:24px auto;background:#fff;border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.08)">
+
+            <h3 style="margin-top:0">Acesso restrito</h3>
+            <p>Entre com seu usuário e senha para consultar as vendas.</p>
+
+            <form onsubmit="entrarPainelAnalise(event)">
+                <label style="display:block;margin:12px 0">Usuário
+                    <input id="login-email" type="text"
+                        autocomplete="username" required
+                        style="display:block;width:100%;padding:12px;box-sizing:border-box;margin-top:5px">
+                </label>
+
+                <label style="display:block;margin:12px 0">Senha
+                    <input id="login-senha" type="password"
+                        autocomplete="current-password" required
+                        style="display:block;width:100%;padding:12px;box-sizing:border-box;margin-top:5px">
+                </label>
+
+                <label style="display:flex;align-items:center;gap:8px;margin:15px 0;cursor:pointer">
+                    <input type="checkbox" id="manter-conectado-analise">
+                    Manter conectado por 1 dia
+                </label>
+
+                <button id="btn-entrar-analise" type="submit"
+                    class="btn-finalizar" style="width:100%">Entrar</button>
+
+                <p id="login-mensagem" role="alert" style="color:#b42318"></p>
+            </form>
+        </section>
+
+        <div class="analise-conteudo" hidden>
+
+            <!-- FILTRO DE PERÍODO -->
+            <section class="filtros-periodo">
+                <h3>Período da análise</h3>
+
+                <label for="filtro-periodo">Selecione o período</label>
+
+                <select id="filtro-periodo" onchange="alterarPeriodoAnalise()"
+                    style="width:100%;padding:12px;margin:8px 0;border-radius:8px">
+                    <option value="30">Últimos 30 dias</option>
+                    <option value="90">Últimos 90 dias</option>
+                    <option value="6m">Últimos 6 meses</option>
+                    <option value="12m">Últimos 12 meses</option>
+                    <option value="personalizado">Escolher datas</option>
+                </select>
+
+                <div id="filtros-personalizados" hidden>
+                    <div class="filtros-campos">
+                        <label>De
+                            <input type="date" id="filtro-inicio">
+                        </label>
+                        <label>Até
+                            <input type="date" id="filtro-fim">
+                        </label>
+                    </div>
+                    <button type="button" class="btn-exportar"
+                        onclick="aplicarPeriodoPersonalizado()">
+                        Aplicar período
+                    </button>
+                </div>
+
+                <p>Somente pedidos finalizados são considerados nas análises.</p>
+            </section>
+
+            <!-- INDICADORES GERAIS -->
+            <section class="perguntas-analise">
+                <h3>O que você gostaria de descobrir?</h3>
+                <p>Escolha uma categoria para consultar os resultados da sua loja.</p>
+
+                <!-- 1. VENDAS -->
+                <details open>
+                    <summary>📊 Desempenho das vendas</summary>
+
+                    <button onclick="executarAnalise('campeoes')">
+                        <span>1</span> Quais são meus campeões de venda?
+                    </button>
+                    <button onclick="executarAnalise('faturamento')">
+                        <span>2</span> Quanto minha loja faturou?
+                    </button>
+                    <button onclick="executarAnalise('quantidade')">
+                        <span>3</span> Quantas peças vendi?
+                    </button>
+                    <button onclick="executarAnalise('ticket')">
+                        <span>4</span> Qual é o valor médio dos meus pedidos?
+                    </button>
+                    <button onclick="executarAnalise('evolucao')">
+                        <span>5</span> Minhas vendas cresceram ou diminuíram?
+                    </button>
+                    <button onclick="executarAnalise('melhor-dia')">
+                        <span>6</span> Quais foram meus melhores dias de venda?
+                    </button>
+                    <button onclick="executarAnalise('vendas-mensais')">
+                        <span>7</span> Como foi a evolução mensal do faturamento?
+                    </button>
+                    <button onclick="executarAnalise('preco-medio')">
+                        <span>8</span> Quanto recebi em média por peça vendida?
+                    </button>
+                </details>
+
+                <!-- 2. CLIENTES -->
+                <details>
+                    <summary>👥 Inteligência de clientes</summary>
+
+                    <button onclick="executarAnalise('clientes')">
+                        <span>1</span> Como posso vender mais para meus clientes?
+                    </button>
+                    <button onclick="executarAnalise('melhores-clientes')">
+                        <span>2</span> Quem são meus melhores clientes?
+                    </button>
+                    <button onclick="executarAnalise('clientes-recorrentes')">
+                        <span>3</span> Quais clientes compram mais de uma vez?
+                    </button>
+                    <button onclick="executarAnalise('clientes-inativos')">
+                        <span>4</span> Quais clientes não compram há mais tempo?
+                    </button>
+                    <button onclick="executarAnalise('ticket-cliente')">
+                        <span>5</span> Quanto cada cliente compra em média?
+                    </button>
+                    <button onclick="executarAnalise('concentracao-clientes')">
+                        <span>6</span> Minha loja depende de poucos clientes?
+                    </button>
+                    <button onclick="executarAnalise('novos-clientes')">
+                        <span>7</span> Quantos clientes compraram pela primeira vez?
+                    </button>
+                </details>
+
+                <!-- 3. SAÚDE COMERCIAL -->
+                <details>
+                    <summary>❤️ Saúde comercial da loja</summary>
+
+                    <button onclick="executarAnalise('queda')">
+                        <span>1</span> Quais produtos estão perdendo vendas?
+                    </button>
+                    <button onclick="executarAnalise('crescimento')">
+                        <span>2</span> Quais produtos estão crescendo?
+                    </button>
+                    <button onclick="executarAnalise('concentracao-produtos')">
+                        <span>3</span> Estou dependendo de poucos produtos?
+                    </button>
+                    <button onclick="executarAnalise('diagnostico')">
+                        <span>4</span> Como está a saúde comercial da minha loja?
+                    </button>
+                    <button onclick="executarAnalise('comparacao')">
+                        <span>5</span> Estou melhor que no período anterior?
+                    </button>
+                </details>
+
+                <!-- 4. PRODUTOS -->
+                <details>
+                    <summary>📦 Produtos e desempenho</summary>
+
+                    <button onclick="executarAnalise('investimento')">
+                        <span>1</span> Onde devo investir para aumentar minhas vendas?
+                    </button>
+                    <button onclick="executarAnalise('produtos-sem-venda')">
+                        <span>2</span> Quais produtos não tiveram vendas no período?
+                    </button>
+                    <button onclick="executarAnalise('ranking-faturamento')">
+                        <span>3</span> Quais produtos geram mais faturamento?
+                    </button>
+                    <button onclick="executarAnalise('ranking-pecas')">
+                        <span>4</span> Quais produtos vendem mais peças?
+                    </button>
+                    <button onclick="executarAnalise('categorias')">
+                        <span>5</span> Quais categorias geram mais vendas?
+                    </button>
+                </details>
+
+                <!-- 5. OPORTUNIDADES -->
+                <details>
+                    <summary>🎯 Oportunidades de crescimento</summary>
+
+                    <button onclick="executarAnalise('produtos-juntos')">
+                        <span>1</span> Quais produtos são comprados juntos?
+                    </button>
+                    <button onclick="executarAnalise('oportunidade-clientes')">
+                        <span>2</span> Quais clientes podem voltar a comprar?
+                    </button>
+                    <button onclick="executarAnalise('ticket-oportunidade')">
+                        <span>3</span> Como posso aumentar o valor dos pedidos?
+                    </button>
+                    <button onclick="executarAnalise('oportunidade-produtos')">
+                        <span>4</span> Quais produtos merecem mais divulgação?
+                    </button>
+                </details>
+
+                <!-- 6. RECOMENDAÇÕES -->
+                <details>
+                    <summary>💡 Recomendações para minha loja</summary>
+
+                    <button onclick="executarAnalise('recomendacoes')">
+                        <span>1</span> O que devo fazer agora?
+                    </button>
+                    <button onclick="executarAnalise('plano-30-dias')">
+                        <span>2</span> Monte um plano de ação para os próximos 30 dias.
+                    </button>
+                    <button onclick="executarAnalise('prioridades')">
+                        <span>3</span> Quais são minhas três maiores prioridades?
+                    </button>
+                    <button onclick="executarAnalise('risco-comercial')">
+                        <span>4</span> Quais pontos merecem minha atenção?
+                    </button>
+                </details>
+            </section>
+
+            <!-- RESULTADO -->
+            <section class="resultado-analise-area">
+                <h3>Resultado da análise</h3>
+                <div id="resultado-analise" class="resultado-analise">
+                    <p class="analise-instrucao">
+                        Escolha uma pergunta para consultar as vendas finalizadas.
+                    </p>
+                </div>
+            </section>
+
+            <!-- PEDIDOS E BACKUP: PRESERVADOS -->
+            <section class="gestao-pedidos-local">
+                <div class="pedidos-local-titulo">
+                    <div>
+                        <h3>Pedidos registrados</h3>
+                        <small id="total-pedidos-local">0 pedidos</small>
+                    </div>
+                    <button class="btn-exportar" onclick="exportarPedidos()">
+                        Exportar backup
+                    </button>
+                </div>
+
+                <label class="importar-backup">Importar backup JSON
+                    <input type="file" accept=".json,application/json"
+                        onchange="importarPedidos(event)">
+                </label>
+
+                <div id="lista-pedidos"></div>
+            </section>
+
+        </div>
+    </div>
+
+    <!-- PAINEL DE GESTÃO DE PEDIDOS -->
+    <div class="painel-gestao-pedidos" id="painel-gestao-pedidos">
+
+        <!-- CABEÇALHO -->
+        <div class="gestao-pedidos-cabecalho">
+            <div>
+                <span class="gestao-pedidos-etiqueta">PRECINHO CARUARU</span>
+                <h2>Gestão de Pedidos</h2>
+                <p>Consulte e gerencie os pedidos da sua loja.</p>
+            </div>
+
+            <div style="display:flex;gap:8px;align-items:center">
+                <button id="btn-sair-gestao"
+                        class="btn-exportar"
+                        onclick="sairGestaoPedidos()"
+                        hidden>
+                    Sair
+                </button>
+
+                <button class="gestao-pedidos-fechar"
+                        onclick="fecharGestaoPedidos()"
+                        aria-label="Fechar">×</button>
+            </div>
+        </div>
+
+        <!-- LOGIN EXCLUSIVO DA GESTÃO DE PEDIDOS -->
+        <section id="login-gestao-pedidos"
+                class="login-gestao-pedidos">
+
+            <h3>Acesso restrito</h3>
+            <p>Entre com seu usuário e senha administrativos para consultar os pedidos.</p>
+
+            <form onsubmit="entrarGestaoPedidos(event)">
+
+                <label>
+                    Usuário
+                    <input
+                        id="login-gestao-email"
+                        type="text"
+                        autocomplete="username"
+                        required
+                        placeholder="Digite seu usuário">
+                </label>
+
+                <label>
+                    Senha
+                    <input
+                        id="login-gestao-senha"
+                        type="password"
+                        autocomplete="current-password"
+                        required
+                        placeholder="Digite sua senha">
+                </label>
+
+                <label style="display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:8px;margin:15px 0;cursor:pointer;width:100%">
+                    <input
+                        type="checkbox"
+                        id="manter-conectado-gestao"
+                        style="width:16px;min-width:16px;margin:0;flex-shrink:0"
+                    >
+                    <span style="white-space:nowrap">Manter conectado por 1 dia</span>
+                </label>
+
+                <button id="btn-entrar-gestao"
+                        type="submit">
+                    Entrar
+                </button>
+
+                <p id="login-gestao-mensagem" role="alert"></p>
+
+            </form>
+        </section>
+
+        <!-- CONTEÚDO PROTEGIDO: SÓ APARECE APÓS LOGIN -->
+        <div id="conteudo-gestao-pedidos"
+            class="gestao-pedidos-conteudo"
+            hidden>
+
+            <div style="display:flex; justify-content:flex-end; margin-bottom:15px;">
+                <button type="button"
+                        onclick="sairGestaoPedidos()"
+                        style="background:#b42318; color:white; border:none; padding:10px 20px; border-radius:8px; cursor:pointer;">
+                    Sair
+                </button>
+            </div>
+
+            <section class="pedidos-local">
+                <h3>Consultar pedidos</h3>
+
+                <input
+                    type="search"
+                    id="filtro-pedidos"
+                    oninput="renderizarListaGestaoPedidos()"
+                    placeholder="Buscar por número, cliente ou telefone...">
+
+                <div id="resumo-gestao-pedidos"></div>
+
+                <div id="lista-gestao-pedidos">
+                    <p>Carregando pedidos...</p>
+                </div>
+
+            </section>
+
+        </div>
+
+    </div>
+
+    <!-- NAVEGAÇÃO INFERIOR -->
+    <nav class="bottom-nav">
+        <button onclick="irParaInicio()">
+            <span>⌂</span>Início
+        </button>
+
+        <button onclick="irParaCategorias()">
+            <span>▦</span>Categorias
+        </button>
+
+        <button onclick="toggleCart()" class="nav-pedido">
+            <span>🛍️ <b id="cart-count">0</b></span>Meu pedido
+        </button>
+
+        <button onclick="abrirGestaoProdutos()" class="nav-gestao-produtos">
+            <span>👖</span>Produtos
+        </button>
+
+        <button onclick="abrirGestaoPedidos()" class="nav-gestao-pedidos">
+            <span>📋</span>Pedidos
+        </button>
+
+        <button onclick="abrirAnalise()" class="nav-analise">
+            <span>▤</span>Análises
+        </button>
+
+        <a href="https://wa.me/5581991257099">
+            <span>💬</span>Contato
+        </a>
+    </nav>
+
+    <!-- PAINEL DE GESTÃO DE PRODUTOS -->
+    <div class="painel-gestao-pedidos" id="painel-gestao-produtos">
+
+        <div class="gestao-pedidos-cabecalho">
+            <div>
+                <span class="gestao-pedidos-etiqueta">PRECINHO CARUARU</span>
+                <h2>Gestão de Produtos</h2>
+                <p>Cadastre e atualize os produtos da loja.</p>
+            </div>
+
+            <button class="gestao-pedidos-fechar"
+                    onclick="fecharGestaoProdutos()"
+                    aria-label="Fechar">×</button>
+        </div>
+
+        <!-- LOGIN -->
+        <section id="login-gestao-produtos"
+                class="login-gestao-pedidos">
+
+            <h3>Acesso restrito</h3>
+            <p>Entre com seu usuário e senha administrativos.</p>
+
+            <form onsubmit="entrarGestaoProdutos(event)">
+
+                <label>
+                    Usuário
+                    <input id="login-produtos-email"
+                        type="text"
+                        autocomplete="username"
+                        required
+                        placeholder="Digite seu usuário">
+                </label>
+
+                <label>
+                    Senha
+                    <input id="login-produtos-senha"
+                        type="password"
+                        autocomplete="current-password"
+                        required
+                        placeholder="Digite sua senha">
+                </label>
+
+                <div id="opcao-manter-produtos">
+                    <input
+                        type="checkbox"
+                        id="manter-conectado-produtos">
+                    <span>Manter conectado por 1 dia</span>
+                </div>
+
+                <button id="btn-entrar-produtos" type="submit">
+                    Entrar
+                </button>
+
+                <p id="login-produtos-mensagem" role="alert"></p>
+            </form>
+        </section>
+
+        <!-- CONTEÚDO PROTEGIDO -->
+        <div id="conteudo-gestao-produtos"
+            class="gestao-pedidos-conteudo"
+            hidden>
+
+            <div class="produtos-admin-topo">
+                <h3>Produtos cadastrados</h3>
+
+                <button type="button"
+                        onclick="sairGestaoProdutos()"
+                        class="produtos-admin-sair">
+                    Sair
+                </button>
+            </div>
+
+            <button type="button"
+                    class="produtos-admin-novo"
+                    onclick="novoProduto()">
+                + Novo produto
+            </button>
+
+            <div id="formulario-gestao-produtos" hidden>
+                <h3 id="titulo-form-produto">Novo produto</h3>
+
+                <form onsubmit="salvarProduto(event)">
+
+                    <input type="hidden" id="produto-admin-id">
+
+                    <label>
+                        Código
+                        <input id="produto-admin-codigo"
+                            type="text" required>
+                    </label>
+
+                    <label>
+                        Nome
+                        <input id="produto-admin-nome"
+                            type="text" required>
+                    </label>
+
+                    <label>
+                        Descrição
+                        <textarea id="produto-admin-descricao"
+                                rows="4"></textarea>
+                    </label>
+
+                    <label>
+                        Categoria principal
+                        <select id="produto-admin-categoria-principal" required>
+                            <option value="">Selecione</option>
+                            <option value="Masculino">Masculino</option>
+                            <option value="Feminino">Feminino</option>
+                            <option value="Infantil">Infantil</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        Categoria
+                        <select id="produto-admin-categoria" required>
+                            <option value="">Selecione</option>
+                            <option value="Calças">Calças</option>
+                            <option value="Shorts">Shorts</option>
+                            <option value="Saias">Saias</option>
+                            <option value="Coletes">Coletes</option>
+                            <option value="Camisas">Camisas</option>
+                            <option value="Camisetas">Camisetas</option>
+                            <option value="Bermudas">Bermudas</option>
+                            <option value="Vestidos">Vestidos</option>
+                            <option value="Blusas">Blusas</option>
+                            <option value="Conjuntos">Conjuntos</option>
+                            <option value="Jaquetas">Jaquetas</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        Preço de venda no atacado (R$)
+                        <input id="produto-admin-preco-atacado"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            placeholder="Ex.: 35.00"
+                            required>
+                    </label>
+
+                    <label>
+                        Preço de venda no varejo (R$)
+                        <input id="produto-admin-preco-varejo"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            placeholder="Ex.: 55.00"
+                            required>
+                    </label>
+
+                    <label>
+                        Tamanhos separados por vírgula
+                        <input id="produto-admin-tamanhos"
+                            type="text"
+                            placeholder="36, 38, 40, 42, 44, 46"
+                            required>
+                    </label>
+
+                    <label>
+                        Quantidade máxima de grades
+                        <input id="produto-admin-grades"
+                            type="number"
+                            min="1"
+                            max="100"
+                            value="30"
+                            required>
+                    </label>
+
+                    <div class="produtos-admin-acoes">
+                        <button type="submit" id="btn-salvar-produto">
+                            Salvar produto
+                        </button>
+
+                        <button type="button"
+                                onclick="cancelarEdicaoProduto()">
+                            Cancelar
+                        </button>
+                    </div>
+
+                    <p id="produto-admin-mensagem" role="alert"></p>
+
+                </form>
+            </div>
+
+            <div id="lista-gestao-produtos">
+                <p>Carregando produtos...</p>
+            </div>
+
+        </div>
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/script.js"></script>
+
+    <!-- <script src="js/script.js"></script> -->
+
+
+<script>
+    // Registro do Service Worker
+    if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+            navigator.serviceWorker.register("./service-worker.js")
+                .then(registro => console.log("PWA ativado:", registro.scope))
+                .catch(erro => console.error("Erro no PWA:", erro));
+        });
+    }
+
+    // Instalação do aplicativo
+    let instalacaoPendente = null;
+
+    const botaoInstalar = document.getElementById("btn-instalar");
+
+    function aplicativoInstalado() {
+        return window.matchMedia("(display-mode: standalone)").matches ||
+               window.navigator.standalone === true;
+    }
+
+    if (aplicativoInstalado()) {
+        botaoInstalar.style.display = "none";
+    }
+
+    window.addEventListener("beforeinstallprompt", evento => {
+        evento.preventDefault();
+        instalacaoPendente = evento;
+        botaoInstalar.style.display = "inline-block";
+        botaoInstalar.textContent = "⬇ Instalar";
+    });
+
+    botaoInstalar.addEventListener("click", async () => {
+
+        if (instalacaoPendente) {
+            instalacaoPendente.prompt();
+
+            const resultado = await instalacaoPendente.userChoice;
+
+            console.log("Instalação:", resultado.outcome);
+
+            instalacaoPendente = null;
+            return;
+        }
+
+        const ua = navigator.userAgent;
+
+        if (/iPhone|iPad|iPod/i.test(ua)) {
+            alert("Abra no Safari, toque em Compartilhar e escolha Adicionar à Tela de Início.");
+            return;
+        }
+
+        if (/Android/i.test(ua)) {
+            alert("Abra no Chrome, toque no menu ⋮ e procure a opção Instalar aplicativo ou Adicionar à tela inicial.");
+            return;
+        }
+
+        if (/Windows|Macintosh|Linux/i.test(ua)) {
+            alert("No Chrome ou Edge, procure o ícone de instalação na barra de endereço ou abra o menu do navegador e escolha Instalar Joker Jeans.");
+            return;
+        }
+
+        alert("Use o menu do navegador para procurar a opção de instalação.");
+    });
+
+    window.addEventListener("appinstalled", () => {
+        botaoInstalar.style.display = "none";
+        console.log("Joker Jeans instalado!");
+    });
+</script>
+
+</body>
+</html>
