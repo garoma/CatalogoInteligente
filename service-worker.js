@@ -1,6 +1,5 @@
 
-// const CACHE_NAME = "joker-jeans-v1";
-const CACHE_NAME = "joker-jeans-v2";
+const CACHE_NAME = "catalogo-inteligente-v1";
 
 const ARQUIVOS_CACHE = [
     "./",
