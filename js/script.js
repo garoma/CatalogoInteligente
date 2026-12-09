@@ -1557,6 +1557,12 @@ async function editarProduto(id) {
     document.getElementById("produto-admin-categoria").value =
         data.categoria || "";
 
+    document.getElementById("produto-admin-fornecedor-contato").value =
+        data.fornecedor_contato || "";
+
+    document.getElementById("produto-admin-fornecedor-telefone").value =
+        data.fornecedor_telefone || "";
+
     document.getElementById("produto-admin-preco-atacado").value =
         data.preco_venda_atacado ?? "";
 
@@ -1638,6 +1644,14 @@ async function salvarProduto(event) {
                 "produto-admin-categoria"
             ).value,
 
+            fornecedor_contato: document.getElementById(
+                "produto-admin-fornecedor-contato"
+            ).value.trim(),
+
+            fornecedor_telefone: document.getElementById(
+                "produto-admin-fornecedor-telefone"
+            ).value.trim(),
+
             preco_venda_atacado: Number(
                 document.getElementById("produto-admin-preco-atacado").value
             ),
@@ -1654,6 +1668,8 @@ async function salvarProduto(event) {
             !produto.tamanhos ||
             !produto.categoria_principal ||
             !produto.categoria ||
+            !produto.fornecedor_contato ||
+            !produto.fornecedor_telefone ||
             !Number.isFinite(produto.preco_venda_atacado) ||
             produto.preco_venda_atacado < 0 ||
             !Number.isFinite(produto.preco_venda_varejo) ||
@@ -1782,6 +1798,9 @@ function limparFormularioProduto() {
 
     document.getElementById("produto-admin-categoria-principal").value = "";
     document.getElementById("produto-admin-categoria").value = "";
+
+    document.getElementById("produto-admin-fornecedor-contato").value = "";
+    document.getElementById("produto-admin-fornecedor-telefone").value = "";
 
     document.getElementById("produto-admin-preco-atacado").value = "";
     document.getElementById("produto-admin-preco-varejo").value = "";
@@ -3620,6 +3639,8 @@ async function carregarProdutos() {
                 midias,
                 tamanhos,
                 grades_maximas,
+                fornecedor_contato,
+                fornecedor_telefone,
                 ativo
             `)
             .order("codigo");
@@ -3660,7 +3681,8 @@ async function carregarProdutos() {
                 { length: item.grades_maximas },
                 (_, i) => `${i + 1}`
             ),
-
+            fornecedor_contato: item.fornecedor_contato || "",
+            fornecedor_telefone: item.fornecedor_telefone || "",
             ativo: item.ativo
         }));
 

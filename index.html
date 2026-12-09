@@ -64,37 +64,19 @@
                 data-categoria="Calças">Calças</button>
 
             <button class="categoria"
+                data-categoria="Bermudas">Bermudas</button>
+
+            <button class="categoria"
                 data-categoria="Shorts">Shorts</button>
 
             <button class="categoria"
                 data-categoria="Saias">Saias</button>
 
             <button class="categoria"
-                data-categoria="Bermudas">Bermudas</button>
-
-            <button class="categoria"
-                data-categoria="Coletes">Coletes</button>
-
-            <button class="categoria"
                 data-categoria="Camisas">Camisas</button>
 
             <button class="categoria"
-                data-categoria="Camisetas">Camisetas</button>
-
-            <button class="categoria"
-                data-categoria="Vestidos">Vestidos</button>
-
-            <button class="categoria"
-                data-categoria="Blusas">Blusas</button>
-
-            <button class="categoria"
-                data-categoria="Conjuntos">Conjuntos</button>
-
-            <button class="categoria"
-                data-categoria="Jaquetas">Jaquetas</button>
-
-            <button class="categoria"
-                data-categoria="Outros">Outros</button>
+                data-categoria="Acessorios">Acessórios</button>
         </nav>
 
         <div class="titulo-produtos">
@@ -637,7 +619,6 @@
 
             <div id="formulario-gestao-produtos" hidden>
                 <h3 id="titulo-form-produto">Novo produto</h3>
-
                 <form onsubmit="salvarProduto(event)">
 
                     <input type="hidden" id="produto-admin-id">
@@ -675,18 +656,26 @@
                         <select id="produto-admin-categoria" required>
                             <option value="">Selecione</option>
                             <option value="Calças">Calças</option>
+                            <option value="Bermudas">Bermudas</option>
                             <option value="Shorts">Shorts</option>
                             <option value="Saias">Saias</option>
-                            <option value="Coletes">Coletes</option>
                             <option value="Camisas">Camisas</option>
-                            <option value="Camisetas">Camisetas</option>
-                            <option value="Bermudas">Bermudas</option>
-                            <option value="Vestidos">Vestidos</option>
-                            <option value="Blusas">Blusas</option>
-                            <option value="Conjuntos">Conjuntos</option>
-                            <option value="Jaquetas">Jaquetas</option>
-                            <option value="Outros">Outros</option>
+                            <option value="Acessorios">Acessórios</option>
                         </select>
+                    </label>
+
+                    <label>
+                        Contato do fornecedor
+                        <input id="produto-admin-fornecedor-contato"
+                            type="text"
+                            placeholder="Nome do fornecedor">
+                    </label>
+
+                    <label>
+                        Telefone / WhatsApp do fornecedor
+                        <input id="produto-admin-fornecedor-telefone"
+                            type="tel"
+                            placeholder="(81) 99999-9999">
                     </label>
 
                     <label>
