@@ -667,13 +667,15 @@ function openModal(index) {
             <strong>Grade:</strong> ${quantidade} peças
         </div>
 
-        <div class="tamanho-select">
-            <label for="tipo-preco-select">Tipo de preço</label>
-            <select id="tipo-preco-select" onchange="atualizarPrecoModal(); atualizarQuantidadeModal()">
-                <option value="atacado">Atacado - ${produto.preco_atacado}</option>
-                <option value="varejo">Varejo - ${produto.preco_varejo}</option>
-            </select>
-        </div>
+        <select id="tipo-preco-select"
+                onchange="atualizarPrecoModal(); atualizarQuantidadeModal()">
+            <option value="varejo" selected>
+                Varejo - ${produto.preco_varejo}
+            </option>
+            <option value="atacado">
+                Atacado - ${produto.preco_atacado}
+            </option>
+        </select>
 
         <div class="preco" id="preco-modal"></div>
 
@@ -708,6 +710,7 @@ function openModal(index) {
         </button>`;
 
     atualizarPrecoModal();
+    atualizarQuantidadeModal();
     atualizarModalDots();
 
     document.getElementById("modal").style.display = "block";
@@ -715,6 +718,33 @@ function openModal(index) {
 
     pauseAllVideos();
 }
+
+// function atualizarQuantidadeModal() {
+
+//     const tipoPreco = document.getElementById("tipo-preco-select").value;
+//     const produto = produtos[currentProduct];
+
+//     const container = document.getElementById("container-quantidade");
+
+//     container.innerHTML = `
+//         <label for="tamanho-select">
+//             ${tipoPreco === "varejo" ? "Quantidade" : "Quantidade de grades"}
+//         </label>
+
+//         <select id="tamanho-select">
+//             <option value="">Selecione a quantidade</option>
+
+//             ${produto.grades.map(grade =>
+//                 `<option value="${parseInt(grade, 10)}">
+//                     ${tipoPreco === "varejo"
+//                         ? grade
+//                         : `${grade} ${parseInt(grade, 10) === 1 ? "grade" : "grades"}`}
+//                 </option>`
+//             ).join("")}
+//         </select>
+//     `;
+// }
+
 
 function atualizarQuantidadeModal() {
 
@@ -731,13 +761,18 @@ function atualizarQuantidadeModal() {
         <select id="tamanho-select">
             <option value="">Selecione a quantidade</option>
 
-            ${produto.grades.map(grade =>
-                `<option value="${parseInt(grade, 10)}">
-                    ${tipoPreco === "varejo"
-                        ? grade
-                        : `${grade} ${parseInt(grade, 10) === 1 ? "grade" : "grades"}`}
-                </option>`
-            ).join("")}
+            ${produto.grades
+                .filter(grade => {
+                    return tipoPreco === "varejo" ||
+                        parseInt(grade, 10) >= 2;
+                })
+                .map(grade =>
+                    `<option value="${parseInt(grade, 10)}">
+                        ${tipoPreco === "varejo"
+                            ? grade
+                            : `${grade} ${parseInt(grade, 10) === 1 ? "grade" : "grades"}`}
+                    </option>`
+                ).join("")}
         </select>
     `;
 }
@@ -788,7 +823,7 @@ function adicionarAoCarrinho() {
     const cor = document.getElementById("cor-select").value;
 
     if (!cor) {
-        alert("Selecione a cor desejada: Delavê ou Stone.");
+        alert("Selecione a cor desejada.");
         return;
     }
 
@@ -797,7 +832,7 @@ function adicionarAoCarrinho() {
     );
 
     if (!grades) {
-        alert("Selecione a quantidade de grades.");
+        alert("Selecione a quantidade.");
         return;
     }
 
