@@ -1210,9 +1210,9 @@ async function entrarPainelAnalise(event) {
         // 3. Acesso administrativo autorizado
         sessaoAdmin = true;
 
-        registrarPreferenciaSessaoAdmin(
-            document.getElementById("manter-conectado-analise").checked
-        );
+        // registrarPreferenciaSessaoAdmin(
+        //     document.getElementById("manter-conectado-analise").checked
+        // );
 
         sessionStorage.setItem("joker_admin_logado", "true");
 
@@ -1333,7 +1333,7 @@ async function abrirGestaoProdutos() {
             console.error("Erro ao abrir gestão de produtos:", erro);
         }
     }
-    ajustarCheckboxProdutos();
+    // ajustarCheckboxProdutos();
 }
 
 function fecharGestaoProdutos() {
@@ -1351,8 +1351,8 @@ async function entrarGestaoProdutos(event) {
     const mensagem = document.getElementById("login-produtos-mensagem");
     const botao = document.getElementById("btn-entrar-produtos");
 
-    const manterConectado =
-        document.getElementById("manter-conectado-produtos").checked;
+    // const manterConectado =
+    //     document.getElementById("manter-conectado-produtos").checked;
 
     mensagem.textContent = "Validando acesso...";
     botao.disabled = true;
@@ -1383,7 +1383,7 @@ async function entrarGestaoProdutos(event) {
         sessaoAdmin = true;
 
         // Registra a preferência de conexão por até 24 horas.
-        registrarPreferenciaSessaoAdmin(manterConectado);
+        // registrarPreferenciaSessaoAdmin(manterConectado);
 
         await carregarGestaoProdutos();
 
@@ -1418,29 +1418,29 @@ async function sairGestaoProdutos() {
     document.getElementById("login-produtos-senha").value = "";
     document.getElementById("login-produtos-mensagem").textContent = "";
 
-    document.getElementById("manter-conectado-produtos").checked = false;
+    // document.getElementById("manter-conectado-produtos").checked = false;
 }
 
-function ajustarCheckboxProdutos() {
-    const cb = document.getElementById("manter-conectado-produtos");
+// function ajustarCheckboxProdutos() {
+//     const cb = document.getElementById("manter-conectado-produtos");
 
-    if (!cb) return;
+//     if (!cb) return;
 
-    const pai = cb.parentElement;
+//     const pai = cb.parentElement;
 
-    pai.style.setProperty("display", "flex", "important");
-    pai.style.setProperty("flex-direction", "row", "important");
-    pai.style.setProperty("align-items", "center", "important");
-    pai.style.setProperty("justify-content", "flex-start", "important");
-    pai.style.setProperty("white-space", "nowrap", "important");
-    pai.style.setProperty("gap", "8px", "important");
+//     pai.style.setProperty("display", "flex", "important");
+//     pai.style.setProperty("flex-direction", "row", "important");
+//     pai.style.setProperty("align-items", "center", "important");
+//     pai.style.setProperty("justify-content", "flex-start", "important");
+//     pai.style.setProperty("white-space", "nowrap", "important");
+//     pai.style.setProperty("gap", "8px", "important");
 
-    cb.style.setProperty("width", "16px", "important");
-    cb.style.setProperty("min-width", "16px", "important");
-    cb.style.setProperty("max-width", "16px", "important");
-    cb.style.setProperty("flex", "0 0 16px", "important");
-    cb.style.setProperty("margin", "0", "important");
-}
+//     cb.style.setProperty("width", "16px", "important");
+//     cb.style.setProperty("min-width", "16px", "important");
+//     cb.style.setProperty("max-width", "16px", "important");
+//     cb.style.setProperty("flex", "0 0 16px", "important");
+//     cb.style.setProperty("margin", "0", "important");
+// }
 
 function fecharGestaoProdutos() {
     document.getElementById("painel-gestao-produtos")
@@ -1957,9 +1957,9 @@ async function entrarGestaoPedidos(event) {
         // 3. Administrador autorizado.
         sessaoAdmin = true;
 
-        registrarPreferenciaSessaoAdmin(
-            document.getElementById("manter-conectado-gestao").checked
-        );
+        // registrarPreferenciaSessaoAdmin(
+        //     document.getElementById("manter-conectado-gestao").checked
+        // );
 
         // 4. Carregar os pedidos.
         await carregarGestaoPedidos();
