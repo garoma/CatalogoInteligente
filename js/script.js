@@ -681,22 +681,26 @@ function openModal(index) {
 
         <div class="tamanho-select">
             <label for="cor-select">Cor desejada</label>
+
             <select id="cor-select" required>
                 <option value="">Selecione a cor</option>
-                <option value="Off">Off</option>
-                <option value="Preto">Preto</option>
-                <option value="Azul Bebe">Azul Bebe</option>
-                <option value="Verde Militar/">Verde Militar</option>
-                <option value="Verde Agua">Verde Agua</option>
-                <option value="Cinza">Cinza</option>
-                <option value="Salmo">Salmo</option>
+
+                ${(produto.cores || "")
+                    .split(",")
+                    .map(cor => cor.trim())
+                    .filter(Boolean)
+                    .map(cor => `
+                        <option value="${cor}">${cor}</option>
+                    `).join("")}
             </select>
         </div>
 
         <div class="tamanho-select" id="container-quantidade">
             <label for="tamanho-select">Quantidade de grades</label>
+
             <select id="tamanho-select">
                 <option value="">Selecione a quantidade</option>
+
                 ${produto.grades.map(grade =>
                     `<option value="${parseInt(grade, 10)}">
                         ${grade} ${parseInt(grade, 10) === 1 ? "grade" : "grades"}
@@ -1533,6 +1537,7 @@ function novoProduto() {
     document.getElementById("formulario-gestao-produtos").hidden = false;
 }
 
+
 async function editarProduto(id) {
     const { data, error } = await supabaseClient
         .from("produtos")
@@ -1562,6 +1567,14 @@ async function editarProduto(id) {
 
     document.getElementById("produto-admin-fornecedor-telefone").value =
         data.fornecedor_telefone || "";
+
+    // Carregar cores
+    document.getElementById("produto-admin-cores").value =
+        data.cores || "";
+
+    // Carregar mídias como JSON formatado
+    document.getElementById("produto-admin-midias").value =
+        JSON.stringify(data.midias || [], null, 2);
 
     document.getElementById("produto-admin-preco-atacado").value =
         data.preco_venda_atacado ?? "";
@@ -1614,6 +1627,7 @@ function obterMidiasFormulario() {
         });
 }
 
+
 async function salvarProduto(event) {
     event.preventDefault();
 
@@ -1630,6 +1644,36 @@ async function salvarProduto(event) {
 
     try {
         const id = document.getElementById("produto-admin-id").value;
+
+        // Cores separadas por vírgula
+        const cores = document.getElementById(
+            "produto-admin-cores"
+        ).value.trim();
+
+        // Mídias no formato JSON (array)
+        let midias;
+
+        try {
+            midias = JSON.parse(
+                document.getElementById("produto-admin-midias").value || "[]"
+            );
+        } catch {
+            throw new Error(
+                'O campo Mídias contém JSON inválido. Confira o formato do array.'
+            );
+        }
+
+        if (!Array.isArray(midias)) {
+            throw new Error(
+                "O campo Mídias deve conter uma lista JSON de imagens."
+            );
+        }
+
+        if (!midias.every(item => typeof item === "string")) {
+            throw new Error(
+                "Todas as mídias devem ser caminhos de imagens em texto."
+            );
+        }
 
         const produto = {
             codigo: document.getElementById("produto-admin-codigo").value.trim(),
@@ -1652,14 +1696,24 @@ async function salvarProduto(event) {
                 "produto-admin-fornecedor-telefone"
             ).value.trim(),
 
+            cores: cores,
+            midias: midias,
+
             preco_venda_atacado: Number(
                 document.getElementById("produto-admin-preco-atacado").value
             ),
+
             preco_venda_varejo: Number(
                 document.getElementById("produto-admin-preco-varejo").value
             ),
-            tamanhos: document.getElementById("produto-admin-tamanhos").value.trim(),
-            grades_maximas: Number(document.getElementById("produto-admin-grades").value),
+
+            tamanhos: document.getElementById(
+                "produto-admin-tamanhos"
+            ).value.trim(),
+
+            grades_maximas: Number(
+                document.getElementById("produto-admin-grades").value
+            ),
         };
 
         if (
@@ -1707,7 +1761,9 @@ async function salvarProduto(event) {
         }
 
         if (!data?.sucesso) {
-            throw new Error(data?.erro || "Não foi possível salvar o produto.");
+            throw new Error(
+                data?.erro || "Não foi possível salvar o produto."
+            );
         }
 
         mensagem.textContent =
@@ -1724,6 +1780,7 @@ async function salvarProduto(event) {
 
     } catch (erro) {
         console.error("Erro ao salvar produto:", erro);
+
         mensagem.textContent =
             erro.message || "Não foi possível salvar o produto.";
 
@@ -1790,6 +1847,7 @@ function cancelarEdicaoProduto() {
     document.getElementById("formulario-gestao-produtos").hidden = true;
 }
 
+
 function limparFormularioProduto() {
     document.getElementById("produto-admin-id").value = "";
     document.getElementById("produto-admin-codigo").value = "";
@@ -1801,6 +1859,10 @@ function limparFormularioProduto() {
 
     document.getElementById("produto-admin-fornecedor-contato").value = "";
     document.getElementById("produto-admin-fornecedor-telefone").value = "";
+
+    // Novos campos
+    document.getElementById("produto-admin-cores").value = "";
+    document.getElementById("produto-admin-midias").value = "";
 
     document.getElementById("produto-admin-preco-atacado").value = "";
     document.getElementById("produto-admin-preco-varejo").value = "";
@@ -3619,6 +3681,7 @@ if (btnSair) {
 }
 
 
+
 async function carregarProdutos() {
     const grid = document.getElementById("produtos-grid");
 
@@ -3636,6 +3699,7 @@ async function carregarProdutos() {
                 categoria,
                 preco_venda_atacado,
                 preco_venda_varejo,
+                cores,
                 midias,
                 tamanhos,
                 grades_maximas,
@@ -3651,10 +3715,6 @@ async function carregarProdutos() {
         }
 
         console.log("Produtos retornados:", data);
-
-        console.log("Dados:", data);
-        console.log("Erro Supabase:", error);
-        console.log("Quantidade:", data?.length);
 
         produtos = (data || []).map(item => ({
             produtoId: item.id,
@@ -3674,13 +3734,19 @@ async function carregarProdutos() {
                 currency: "BRL"
             }),
 
-            midias: item.midias || [],
+            cores: item.cores || "",
+
+            midias: Array.isArray(item.midias)
+                ? item.midias
+                : [],
+
             tamanhos: item.tamanhos,
 
             grades: Array.from(
                 { length: item.grades_maximas },
                 (_, i) => `${i + 1}`
             ),
+
             fornecedor_contato: item.fornecedor_contato || "",
             fornecedor_telefone: item.fornecedor_telefone || "",
             ativo: item.ativo
