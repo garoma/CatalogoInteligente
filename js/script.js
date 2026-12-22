@@ -59,7 +59,6 @@ function registrarPreferenciaSessaoAdmin(manterConectado) {
     );
 }
 
-
 async function encerrarSessaoAdminExpirada() {
 
     limparPreferenciaSessaoAdmin();
@@ -1145,6 +1144,29 @@ function irParaCategorias() {
 // PAINEL DE ANÁLISE DE VENDAS
 // ================================
 
+// async function abrirAnalise() {
+
+//     const painel = document.getElementById("painel-analise");
+
+//     painel.classList.add("active");
+
+//     document.body.style.overflow = "hidden";
+
+//     limparResultadoAnalise();
+
+//     document.getElementById("login-analise-senha").value = "";
+//     document.getElementById("login-analise-mensagem").textContent = "";
+
+//     const logado = await validarAcessoAdminSalvo();
+
+//     mostrarAreaAnalise(logado);
+
+//     if (logado) {
+//         await atualizarListaPedidos();
+//     }
+// }
+
+
 async function abrirAnalise() {
 
     const painel = document.getElementById("painel-analise");
@@ -1155,24 +1177,27 @@ async function abrirAnalise() {
 
     limparResultadoAnalise();
 
-    document.getElementById("login-analise-senha").value = "";
-    document.getElementById("login-analise-mensagem").textContent = "";
+    // MODO DEMONSTRAÇÃO TEMPORÁRIO: pula o login.
+    mostrarAreaAnalise(true);
 
-    const logado = await validarAcessoAdminSalvo();
-
-    mostrarAreaAnalise(logado);
-
-    if (logado) {
+    // Carrega a lista de pedidos.
+    try {
         await atualizarListaPedidos();
+    } catch (erro) {
+        console.error("Erro ao carregar análises:", erro);
     }
 }
+
 
 async function entrarPainelAnalise(event) {
     event.preventDefault();
 
-    const email = document.getElementById("login-email").value.trim();
-    const senha = document.getElementById("login-senha").value;
+    //const email = document.getElementById("login-email").value.trim();
+    //const senha = document.getElementById("login-senha").value;
     const mensagem = document.getElementById("login-mensagem");
+
+    const email = "franklin.garoma@gmail.com"; // Forçando email para teste
+    const senha = "JoaoLucas@01"; // Forçando senha para teste
 
     mensagem.textContent = "Validando acesso...";
     mensagem.style.color = "";
@@ -1303,8 +1328,41 @@ function limparResultadoAnalise() {
 // GESTÃO DE PRODUTOS
 // ================================
 
+// async function abrirGestaoProdutos() {
+//     document.getElementById("painel-gestao-produtos")
+//         .classList.add("active");
+
+//     document.body.style.overflow = "hidden";
+
+//     const login = document.getElementById("login-gestao-produtos");
+//     const conteudo = document.getElementById("conteudo-gestao-produtos");
+
+//     login.hidden = false;
+//     conteudo.hidden = true;
+
+//     document.getElementById("login-produtos-senha").value = "";
+//     document.getElementById("login-produtos-mensagem").textContent = "";
+
+//     // Verifica se existe uma sessão administrativa válida.
+//     const acessoValido = await validarAcessoAdminSalvo();
+
+//     if (acessoValido) {
+//         try {
+//             await carregarGestaoProdutos();
+
+//             login.hidden = true;
+//             conteudo.hidden = false;
+
+//         } catch (erro) {
+//             console.error("Erro ao abrir gestão de produtos:", erro);
+//         }
+//     }
+//     // ajustarCheckboxProdutos();
+// }
+
 
 async function abrirGestaoProdutos() {
+
     document.getElementById("painel-gestao-produtos")
         .classList.add("active");
 
@@ -1313,28 +1371,21 @@ async function abrirGestaoProdutos() {
     const login = document.getElementById("login-gestao-produtos");
     const conteudo = document.getElementById("conteudo-gestao-produtos");
 
-    login.hidden = false;
-    conteudo.hidden = true;
+    // MODO DEMONSTRAÇÃO TEMPORÁRIO: pula o login.
+    login.hidden = true;
+    conteudo.hidden = false;
 
-    document.getElementById("login-produtos-senha").value = "";
-    document.getElementById("login-produtos-mensagem").textContent = "";
+    sessaoAdmin = true;
 
-    // Verifica se existe uma sessão administrativa válida.
-    const acessoValido = await validarAcessoAdminSalvo();
-
-    if (acessoValido) {
-        try {
-            await carregarGestaoProdutos();
-
-            login.hidden = true;
-            conteudo.hidden = false;
-
-        } catch (erro) {
-            console.error("Erro ao abrir gestão de produtos:", erro);
-        }
+    try {
+        await carregarGestaoProdutos();
+    } catch (erro) {
+        console.error("Erro ao carregar gestão de produtos:", erro);
     }
+
     // ajustarCheckboxProdutos();
 }
+
 
 function fecharGestaoProdutos() {
     document.getElementById("painel-gestao-produtos")
@@ -1346,10 +1397,13 @@ function fecharGestaoProdutos() {
 async function entrarGestaoProdutos(event) {
     event.preventDefault();
 
-    const email = document.getElementById("login-produtos-email").value.trim();
-    const senha = document.getElementById("login-produtos-senha").value;
+    //const email = document.getElementById("login-produtos-email").value.trim();
+    //const senha = document.getElementById("login-produtos-senha").value;
     const mensagem = document.getElementById("login-produtos-mensagem");
     const botao = document.getElementById("btn-entrar-produtos");
+
+    const email = "franklin.garoma@gmail.com"; // Forçando email para teste
+    const senha = "JoaoLucas@01"; // Forçando senha para teste
 
     // const manterConectado =
     //     document.getElementById("manter-conectado-produtos").checked;
@@ -1877,6 +1931,38 @@ function limparFormularioProduto() {
 // GESTÃO DE PEDIDOS
 // ================================
 
+// async function abrirGestaoPedidos() {
+
+//     const painel = document.getElementById("painel-gestao-pedidos");
+//     const login = document.getElementById("login-gestao-pedidos");
+//     const conteudo = document.getElementById("conteudo-gestao-pedidos");
+
+//     painel.classList.add("active");
+
+//     document.body.style.overflow = "hidden";
+
+//     document.getElementById("login-gestao-senha").value = "";
+//     document.getElementById("login-gestao-mensagem").textContent = "";
+
+//     const logado = await validarAcessoAdminSalvo();
+
+//     if (logado) {
+
+//         login.hidden = true;
+//         conteudo.hidden = false;
+
+//         await carregarGestaoPedidos();
+
+//     } else {
+
+//         conteudo.hidden = true;
+//         login.hidden = false;
+
+//         sessaoAdmin = false;
+//     }
+// }
+
+
 async function abrirGestaoPedidos() {
 
     const painel = document.getElementById("painel-gestao-pedidos");
@@ -1887,33 +1973,25 @@ async function abrirGestaoPedidos() {
 
     document.body.style.overflow = "hidden";
 
-    document.getElementById("login-gestao-senha").value = "";
-    document.getElementById("login-gestao-mensagem").textContent = "";
+    // MODO DEMONSTRAÇÃO TEMPORÁRIO: pula a tela de login.
+    login.hidden = true;
+    conteudo.hidden = false;
 
-    const logado = await validarAcessoAdminSalvo();
+    sessaoAdmin = true;
 
-    if (logado) {
-
-        login.hidden = true;
-        conteudo.hidden = false;
-
-        await carregarGestaoPedidos();
-
-    } else {
-
-        conteudo.hidden = true;
-        login.hidden = false;
-
-        sessaoAdmin = false;
-    }
+    // Carrega os pedidos.
+    await carregarGestaoPedidos();
 }
 
 async function entrarGestaoPedidos(event) {
 
     event.preventDefault();
 
-    const email = document.getElementById("login-gestao-email").value.trim();
-    const senha = document.getElementById("login-gestao-senha").value;
+    //const email = document.getElementById("login-gestao-email").value.trim();
+    //const senha = document.getElementById("login-gestao-senha").value;
+
+    const email = "franklin.garoma@gmail.com"; // Forçando email para teste
+    const senha = "JoaoLucas@01"; // Forçando senha para teste
 
     const mensagem = document.getElementById("login-gestao-mensagem");
     const botao = document.getElementById("btn-entrar-gestao");
@@ -3679,8 +3757,6 @@ if (btnSair) {
         sairPainelAnalise
     );
 }
-
-
 
 async function carregarProdutos() {
     const grid = document.getElementById("produtos-grid");
