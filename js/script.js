@@ -1363,29 +1363,65 @@ function limparResultadoAnalise() {
 
 async function abrirGestaoProdutos() {
 
-    document.getElementById("painel-gestao-produtos")
-        .classList.add("active");
-
-    document.body.style.overflow = "hidden";
-
+    const painel = document.getElementById("painel-gestao-produtos");
     const login = document.getElementById("login-gestao-produtos");
     const conteudo = document.getElementById("conteudo-gestao-produtos");
 
-    // MODO DEMONSTRAÇÃO TEMPORÁRIO: pula o login.
-    login.hidden = true;
-    conteudo.hidden = false;
-
-    sessaoAdmin = true;
+    painel.classList.add("active");
+    document.body.style.overflow = "hidden";
 
     try {
+
+        // Verifica se já existe sessão no Supabase.
+        const { data: { session } } =
+            await supabaseClient.auth.getSession();
+
+        if (!session) {
+
+            const email = "franklin.garoma@gmail.com";
+            const senha = "JoaoLucas@01";
+
+            const { data, error } =
+                await supabaseClient.auth.signInWithPassword({
+                    email,
+                    password: senha
+                });
+
+            if (error || !data.session) {
+                throw error || new Error("Falha na autenticação.");
+            }
+        }
+
+        // Confirma autorização administrativa.
+        const { data: resultado, error: erroFuncao } =
+            await supabaseClient.functions.invoke(
+                "listar-pedidos-analise"
+            );
+
+        if (erroFuncao || !resultado?.sucesso) {
+            throw erroFuncao || new Error("Acesso administrativo não autorizado.");
+        }
+
+        sessaoAdmin = true;
+
+        login.hidden = true;
+        conteudo.hidden = false;
+
         await carregarGestaoProdutos();
+
     } catch (erro) {
-        console.error("Erro ao carregar gestão de produtos:", erro);
+
+        console.error("Erro ao abrir gestão de produtos:", erro);
+
+        sessaoAdmin = false;
+        conteudo.hidden = true;
+        login.hidden = false;
+
+        document.getElementById("login-produtos-mensagem").textContent =
+            "Não foi possível autenticar ou carregar os produtos.";
+
     }
-
-    // ajustarCheckboxProdutos();
 }
-
 
 function fecharGestaoProdutos() {
     document.getElementById("painel-gestao-produtos")
