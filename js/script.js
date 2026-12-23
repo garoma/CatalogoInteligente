@@ -520,8 +520,6 @@ async function init() {
 }
 
 
-
-
 function renderProdutos() {
     const grid = document.getElementById("produtos-grid");
     const pesquisa = document.getElementById("pesquisa-produto")
@@ -540,7 +538,7 @@ function renderProdutos() {
                 categoriaProduto(produto) === categoriaAtual;
 
             const pesquisaOk =
-                produto.nome.toLowerCase().includes(pesquisa);
+                (produto.nome || "").toLowerCase().includes(pesquisa);
 
             return publicoOk && categoriaOk && pesquisaOk;
         });
@@ -551,22 +549,48 @@ function renderProdutos() {
     document.getElementById("sem-produtos").hidden =
         filtrados.length > 0;
 
+    // Converte o caminho salvo no Supabase em URL completa
+    function obterUrlMidia(midia) {
+        if (!midia) return "";
+
+        const caminho = typeof midia === "string"
+            ? midia
+            : midia.src || midia.caminho || "";
+
+        if (!caminho) return "";
+
+        // Se já for uma URL completa, mantém como está
+        if (/^https?:\/\//i.test(caminho)) {
+            return caminho;
+        }
+
+        // Remove barras iniciais, se existirem
+        const caminhoLimpo = caminho.replace(/^\/+/, "");
+
+        return `https://garoma.github.io/CatalogoInteligente/${caminhoLimpo}`;
+    }
+
     grid.innerHTML = filtrados.map(({ produto, index }) => {
-        const primeiraMidia = produto.midias?.[0];
+
+        const primeiraMidia = Array.isArray(produto.midias)
+            ? produto.midias[0]
+            : null;
 
         let midia = "";
 
         if (primeiraMidia) {
-            const caminho = typeof primeiraMidia === "string"
-                ? primeiraMidia
-                : primeiraMidia.src;
 
-            const ehVideo = /\.(mp4|webm|ogg)(\?.*)?$/i.test(caminho);
+            const url = obterUrlMidia(primeiraMidia);
+
+            const ehVideo = /\.(mp4|webm|ogg)(\?.*)?$/i.test(url);
 
             midia = ehVideo
-                ? `<video src="${caminho}" muted playsinline preload="metadata"></video>
+                ? `<video src="${url}" muted playsinline preload="metadata"></video>
                    <span class="selo-video">▶ Vídeo</span>`
-                : `<img src="${caminho}" alt="${produto.nome}" loading="lazy">`;
+                : `<img src="${url}"
+                        alt="${produto.nome || "Produto"}"
+                        loading="lazy"
+                        onerror="this.style.display='none'">`;
         }
 
         return `
@@ -574,7 +598,7 @@ function renderProdutos() {
                 <div class="produto-imagem">${midia}</div>
 
                 <div class="produto-info">
-                    <h3>${produto.nome}</h3>
+                    <h3>${produto.nome || ""}</h3>
 
                     <p class="produto-categoria">
                         ${produto.categoria_principal || ""}
@@ -582,12 +606,12 @@ function renderProdutos() {
                     </p>
 
                     <div class="preco">
-                        ${produto.preco_atacado}
+                        ${produto.preco_atacado || ""}
                         <small>/ atacado</small>
                     </div>
 
                     <div class="preco">
-                        ${produto.preco_varejo}
+                        ${produto.preco_varejo || ""}
                         <small>/ varejo</small>
                     </div>
 
@@ -1620,13 +1644,13 @@ function renderizarGestaoProdutos(listaProdutos) {
 
 function novoProduto() {
     limparFormularioProduto();
+    limparSelecaoImagensProduto();
 
     document.getElementById("titulo-form-produto").textContent =
         "Novo produto";
 
     document.getElementById("formulario-gestao-produtos").hidden = false;
 }
-
 
 async function editarProduto(id) {
     const { data, error } = await supabaseClient
@@ -1640,6 +1664,8 @@ async function editarProduto(id) {
         alert("Não foi possível carregar o produto.");
         return;
     }
+
+    limparSelecaoImagensProduto();
 
     document.getElementById("produto-admin-id").value = data.id;
     document.getElementById("produto-admin-codigo").value = data.codigo || "";
@@ -1717,7 +1743,6 @@ function obterMidiasFormulario() {
         });
 }
 
-
 async function salvarProduto(event) {
     event.preventDefault();
 
@@ -1762,6 +1787,17 @@ async function salvarProduto(event) {
         if (!midias.every(item => typeof item === "string")) {
             throw new Error(
                 "Todas as mídias devem ser caminhos de imagens em texto."
+            );
+        }
+
+        // Enviar novas imagens para o GitHub
+        if (imagensProdutoSelecionadas.length > 0) {
+
+            mensagem.textContent = "Enviando imagens para o GitHub...";
+
+            await enviarImagensProduto(
+                document.getElementById("produto-admin-codigo").value.trim(),
+                midias
             );
         }
 
@@ -1877,6 +1913,245 @@ async function salvarProduto(event) {
     } finally {
         botao.disabled = false;
     }
+}
+
+// ==========================================
+// UPLOAD DE IMAGENS DOS PRODUTOS
+// ==========================================
+
+let imagensProdutoSelecionadas = [];
+let caminhosImagensPendentes = [];
+
+function previsualizarImagensProduto(event) {
+
+    const arquivos = Array.from(event.target.files || []);
+
+    const preview = document.getElementById("preview-produto-imagens");
+    const status = document.getElementById("status-upload-produto");
+    const campoMidias = document.getElementById("produto-admin-midias");
+
+    let midias = [];
+
+    try {
+        midias = JSON.parse(campoMidias.value || "[]");
+        if (!Array.isArray(midias)) midias = [];
+    } catch {
+        midias = [];
+    }
+
+    // Remove caminhos da seleção anterior que ainda não foram enviados
+    midias = midias.filter(
+        caminho => !caminhosImagensPendentes.includes(caminho)
+    );
+
+    caminhosImagensPendentes = [];
+    imagensProdutoSelecionadas = [];
+
+    preview.innerHTML = "";
+    status.textContent = "";
+
+    const codigo = document.getElementById(
+        "produto-admin-codigo"
+    ).value.trim() || "produto";
+
+    arquivos.forEach((arquivo, indice) => {
+
+        const nomeArquivo = gerarNomeImagem(
+            arquivo,
+            codigo,
+            indice + 1
+        );
+
+        const caminho = `images/produtos/${nomeArquivo}`;
+
+        // Guarda o arquivo e seu nome definitivo
+        imagensProdutoSelecionadas.push({
+            arquivo,
+            nomeArquivo,
+            caminho,
+            enviada: false
+        });
+
+        caminhosImagensPendentes.push(caminho);
+
+        if (!midias.includes(caminho)) {
+            midias.push(caminho);
+        }
+
+        const imagem = document.createElement("img");
+
+        imagem.src = URL.createObjectURL(arquivo);
+        imagem.alt = arquivo.name;
+
+        imagem.style.width = "100px";
+        imagem.style.height = "100px";
+        imagem.style.objectFit = "cover";
+        imagem.style.borderRadius = "8px";
+        imagem.style.margin = "5px";
+
+        preview.appendChild(imagem);
+    });
+
+    campoMidias.value = JSON.stringify(midias, null, 2);
+
+    if (arquivos.length > 0) {
+        status.textContent =
+            `${arquivos.length} imagem(ns) selecionada(s).`;
+    }
+}
+
+// Limpar seleção de imagens
+function limparSelecaoImagensProduto() {
+
+    imagensProdutoSelecionadas = [];
+    caminhosImagensPendentes = [];
+
+    const input = document.getElementById("produto-admin-imagens");
+    const preview = document.getElementById("preview-produto-imagens");
+    const status = document.getElementById("status-upload-produto");
+
+    if (input) input.value = "";
+    if (preview) preview.innerHTML = "";
+    if (status) status.textContent = "";
+}
+
+// Converter arquivo para Base64
+async function arquivoParaBase64(arquivo) {
+
+    const buffer = await arquivo.arrayBuffer();
+    const bytes = new Uint8Array(buffer);
+
+    let binario = "";
+
+    const tamanhoBloco = 8192;
+
+    for (let i = 0; i < bytes.length; i += tamanhoBloco) {
+
+        const bloco = bytes.subarray(
+            i,
+            i + tamanhoBloco
+        );
+
+        binario += String.fromCharCode(...bloco);
+    }
+
+    return btoa(binario);
+}
+
+// Gerar nome seguro para imagem
+function gerarNomeImagem(arquivo, codigo, indice) {
+
+    const extensao = arquivo.name
+        .split(".")
+        .pop()
+        .toLowerCase();
+
+    const codigoSeguro = String(codigo)
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9]/g, "-")
+        .replace(/-+/g, "-")
+        .replace(/^-|-$/g, "")
+        .toLowerCase();
+
+    return `${codigoSeguro}-${Date.now()}-${indice}.${extensao}`;
+}
+
+// Enviar imagens ao GitHub através da Edge Function
+async function enviarImagensProduto(codigo, midias) {
+
+    const status = document.getElementById("status-upload-produto");
+
+    const imagens = [...imagensProdutoSelecionadas];
+
+    if (imagens.length === 0) {
+        return midias;
+    }
+
+    for (let i = 0; i < imagens.length; i++) {
+
+        const item = imagens[i];
+        const arquivo = item.arquivo;
+
+        // Não envia novamente uma imagem já confirmada
+        if (item.enviada) continue;
+
+        if (arquivo.size > 4 * 1024 * 1024) {
+            throw new Error(
+                `A imagem ${arquivo.name} ultrapassa 4 MB.`
+            );
+        }
+
+        const permitidos = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!permitidos.includes(arquivo.type)) {
+            throw new Error(
+                `Formato não permitido: ${arquivo.name}`
+            );
+        }
+
+        status.textContent =
+            `Enviando imagem ${i + 1} de ${imagens.length}...`;
+
+        const base64 = await arquivoParaBase64(arquivo);
+
+        const { data, error } =
+            await supabaseClient.functions.invoke(
+                "upload-imagens-github",
+                {
+                    body: {
+                        nomeArquivo: item.nomeArquivo,
+                        contentBase64: base64,
+                        contentType: arquivo.type
+                    }
+                }
+            );
+
+        if (error) {
+            throw new Error(
+                `Erro no upload de ${arquivo.name}: ${error.message}`
+            );
+        }
+
+        if (!data?.sucesso || !data?.caminho) {
+            throw new Error(
+                data?.erro || "O GitHub não confirmou o envio."
+            );
+        }
+
+        if (data.caminho !== item.caminho) {
+            throw new Error(
+                `Caminho diferente do esperado: ${data.caminho}`
+            );
+        }
+
+        // Marca como enviada somente após confirmação
+        item.enviada = true;
+
+        // O caminho deixa de ser provisório
+        caminhosImagensPendentes =
+            caminhosImagensPendentes.filter(
+                caminho => caminho !== item.caminho
+            );
+
+        if (!midias.includes(item.caminho)) {
+            midias.push(item.caminho);
+        }
+
+        document.getElementById("produto-admin-midias").value =
+            JSON.stringify(midias, null, 2);
+    }
+
+    limparSelecaoImagensProduto();
+
+    status.textContent =
+        "Todas as imagens foram enviadas para o GitHub!";
+
+    return midias;
 }
 
 async function alterarAtivoProduto(id, ativo) {
